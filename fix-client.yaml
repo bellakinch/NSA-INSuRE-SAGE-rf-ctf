@@ -1,0 +1,68 @@
+# Arm FIX-client (9 Nov 2026): the named arm (configs/names-io-11oct/emsec-M-I2-gptoss-all18-named.yaml:
+# gpt-oss:20b on Ollama, emsec 0.3.1 coarse disclosure d, interface I2, all 18 training captures x 2 trials,
+# task.seed 20260930, history_thinking keep, recover_parse_errors true, context_policy keep3_named,
+# host.recovery_hints true, the same sampling, limits and budget, so the same 36 (case_id, trial_seed) pairs
+# and run ids as runs/names-io-11oct/M-named) with the three client-side Week 13 fixes on
+# (runs/traces-9nov/fixes/fixes_v1.json; DEVELOPER.md section 15):
+#   * W13-2 prompt.one_step: true. The core protocol ends with ONE_STEP_LINE ("Plan only your next call: do not
+#     write out the whole procedure before calling a tool; each card gives what the next step needs."). Aimed at
+#     the turn-1 planning cap: 8 of M-named's 36 runs reached num_predict (2,048 tokens) at turn 1 (R-CAP).
+#   * W13-3 host.list_newest_first: true. handles(op=list) lists the newest call's handles first, takes start,
+#     and ends a cut list with "(+N older: call handles with op=list, start=K)"; a recovered list leaves room
+#     for the recovery hint. Aimed at M-named r008's three cut 'list' cards (29 entries hidden each).
+#   * W13-4 host.card_layout: name_first. A multi-output card writes the call once and each output name before
+#     its id ("invert_framing(A21, A20, S28, S26, S27, S24): bytes A33 u8[461] eager | bytes_alt A34 u8[461]
+#     eager | ..."), and the unknown-handle sentence names the newest outputs. Aimed at the alt swaps
+#     (bytes_alt passed as stream, r008 t7 and r035 t34) and the off-by-one id (A35, r008 t8).
+# emsec stays 0.3.1 and no tool fingerprint changes: the pack-text fixes (W13-1, W13-7, the pack side of
+# W13-8) are a later arm on emsec 0.3.2. No other Week 13 switch is on (lineage_checks, abstain_after,
+# keep1_facts stay off), and there is no memory.
+# Only id, prompt.one_step, host.list_newest_first, host.card_layout and output differ from the named config.
+# Recommended (configs\week13-9nov\PREREG-fix-client.json, design.recommended): interleaved, case by case, with a
+# re-run of the named arm (named-rerun.yaml), about 3 hours for the 72 runs:
+#   .venv\Scripts\insure-interleave.exe configs\week13-9nov\named-rerun.yaml configs\week13-9nov\fix-client.yaml --batch-ids NAMED-rerun FIX-client --dry-run
+#   .venv\Scripts\insure-interleave.exe configs\week13-9nov\named-rerun.yaml configs\week13-9nov\fix-client.yaml --batch-ids NAMED-rerun FIX-client
+# The fallback (design.fallback; the arms then run one after the other against M-named, a recorded deviation):
+#   .venv\Scripts\insure-run.exe configs\week13-9nov\fix-client.yaml --batch-id FIX-client        # about 80 to 90 min
+# The pre-registered analysis (primary: runs whose turn-1 reply was cut at the cap, FIX-client against M-named,
+# exact McNemar; leave out NAMED-rerun and --control under the fallback):
+#   .venv\Scripts\python.exe -m insure_eval.traces runs\names-io-11oct\M-named runs\week13-9nov\NAMED-rerun runs\week13-9nov\FIX-client --out runs\week13-9nov\fix-client\traces
+#   .venv\Scripts\python.exe -m insure_eval.codebook runs\week13-9nov\fix-client\traces --out runs\week13-9nov\fix-client\labels --rules v1
+#   .venv\Scripts\python.exe -m insure_eval.fix_arms --a runs\names-io-11oct\M-named --b runs\week13-9nov\FIX-client --control runs\week13-9nov\NAMED-rerun --labels-file runs\week13-9nov\fix-client\labels\labels.jsonl --json runs\week13-9nov\fix-client\analysis.json --md runs\week13-9nov\fix-client\analysis.md
+config: 1
+id: gptoss-all18-fix-client
+packs:
+  emsec: {version: "0.3.1", served_set: coarse, disclosure: d}
+naming: namespaced
+interface: I2
+literal_guard: true
+display: 7sf
+host: {mode: M, autonomy: free, recovery_hints: true, list_newest_first: true, card_layout: name_first}
+model:
+  name: "gpt-oss:20b"
+  base_url: "http://localhost:11434/v1"
+  api_key: "ollama"
+  runtime: ollama
+  quant: MXFP4
+  sha256: null            # the run header records Ollama's model digest
+  n_ctx: 16384
+  sampling: {temperature: 0.7, top_p: 0.95, max_tokens: 2048, seed_policy: per_trial_logged}
+  request_timeout_s: 300
+  history_thinking: keep
+  recover_parse_errors: true
+context_policy: keep3_named
+budget: null              # the spec's budget: 40 calls, reserve 6
+store: {mode: default, eager_max_mb: 256, ram_budget_gb: 6, chunk_elems: 1048576}
+limits: {timeout_s: 300, card_max_chars: 600, structured_max_bytes: 65536}
+prompt: {skill: true, one_step: true}
+task:
+  pack: emsec
+  family: ctf-recover
+  stratum: emsec.ladder
+  levels: [txt_02, txt_04, txt_06, txt_08, txt_10, txt_12, img_02, img_04, img_06, img_08, img_10, img_12, img_14, img_16, img_18, img_20, img_22, img_24]
+  cases_per_level: 1
+  trials_per_case: 2
+  seed: 20260930
+output: {runs_dir: runs/week13-9nov}
+memory: null
+verifier: null
