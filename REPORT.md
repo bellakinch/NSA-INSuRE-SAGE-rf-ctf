@@ -2,12 +2,6 @@
 
 gpt-oss:20b (Ollama 0.32.14) ran mode M on emsec 0.3.1 over the 18 training captures, 2 trials each. Every batch uses the same 36 case ids and per-trial seeds, so runs pair one to one. All tests pass (555 with Ollama up and `INSURE_FULL_CAPTURES=1`). The leakage check is clean on every new batch.
 
-Details are in:
-
-* `DEVELOPER.md` section 14;
-* the investigation reports in `runs/investigate-8oct/`;
-* the analyses in `runs/names-io-11oct/out/` and `runs/memory-xfit-11oct/analysis-*.md`.
-
 ## 1. Incorrect tool names: cause and fixes
 
 **Root cause** (`runs/investigate-8oct/A-names-live`, checked by the critique, E).
