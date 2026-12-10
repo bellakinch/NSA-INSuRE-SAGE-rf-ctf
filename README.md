@@ -9,9 +9,6 @@ The project is motivated by a recurring challenge in emanations security and TEM
 How can a tool-using LLM agent effectively analyze an unknown RF waveform and determine the sequence of signal-processing operations needed to recover a hidden payload?
 
 ## What’s in This Repository
-
-Start with the run diagram to see how SAGE works, then open the notebook to see how I manually recovered an image from an RF signal.
-
 | File | What it shows |
 |---|---|
 | [README.md](README.md) | The project overview, key findings, and my contributions to the NSA INSuRE team project. |
