@@ -8,6 +8,24 @@ The project is motivated by a recurring challenge in emanations security and TEM
 # Research Question
 How can a tool-using LLM agent effectively analyze an unknown RF waveform and determine the sequence of signal-processing operations needed to recover a hidden payload?
 
+## What’s in This Repository
+
+Start with the run diagram to see how SAGE works, then open the notebook to see how I manually recovered an image from an RF signal.
+
+| File | What it shows |
+|---|---|
+| [README.md](README.md) | The project overview, key findings, and my contributions to the NSA INSuRE team project. |
+| [sage_one_run.png](sage_one_run.png) | A diagram of one SAGE run, showing how the runner sends a task to the model, calls tools through MCP, and feeds the results back to the model. |
+| [IMG_02_ (1).ipynb](IMG_02_%20%281%29.ipynb) | My manual image recovery notebook. It shows how I used bit slicing, byte alignment, and entropy analysis to reconstruct a 236 × 313 image from an RF capture. |
+| [REPORT.md](REPORT.md) | The written experiment report, with details on the setup, results, and what we learned from comparing runs. |
+| [traces (1).py](traces%20%281%29.py) | Processes run logs into records of model turns and tool outputs so researchers can trace where a run went wrong. |
+| [codebook (1).py](codebook%20%281%29.py) | Applies the team’s error categories to run traces, making it possible to compare failure patterns across runs and models. |
+| [realtime.py](realtime.py) | The live watcher. It analyzes each run as it unfolds and flags likely causes of errors using only the turns available at that point. |
+| [fix-client.yaml](fix-client.yaml) | The configuration for the client-fix experiment, including which model and run settings were used. |
+| [fix_arms.py](fix_arms.py) | Analyzes the results across client-fix experiment conditions to show how often interface errors occurred under each setup. |
+
+The analysis scripts were developed as part of the shared SAGE framework and may require additional framework modules and experiment logs to run.
+
 # What Happened
 SAGE tested whether LLM agents could recover hidden messages from radio signals by calling specialized tools. Across nine models, agents using the SAGE toolset recovered 322 of 540 hidden messages, compared with 2 of 540 using a Python tool alone. In a separate comparison on the same 18 RF captures, run twice per model, GPT-OSS verified 34 of 36 runs and Qwen verified 33 of 36.
 
