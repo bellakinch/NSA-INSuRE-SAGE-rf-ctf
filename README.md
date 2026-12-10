@@ -21,8 +21,6 @@ How can a tool-using LLM agent effectively analyze an unknown RF waveform and de
 | [fix-client.yaml](fix-client.yaml) | The configuration for the client-fix experiment, including which model and run settings were used. |
 | [fix_arms.py](fix_arms.py) | Analyzes the results across client-fix experiment conditions to show how often interface errors occurred under each setup. |
 
-The analysis scripts were developed as part of the shared SAGE framework and may require additional framework modules and experiment logs to run.
-
 # What Happened
 SAGE tested whether LLM agents could recover hidden messages from radio signals by calling specialized tools. Across nine models, agents using the SAGE toolset recovered 322 of 540 hidden messages, compared with 2 of 540 using a Python tool alone. In a separate comparison on the same 18 RF captures, run twice per model, GPT-OSS verified 34 of 36 runs and Qwen verified 33 of 36.
 
